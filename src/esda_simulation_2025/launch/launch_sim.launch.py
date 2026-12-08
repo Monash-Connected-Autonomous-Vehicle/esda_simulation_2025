@@ -17,6 +17,7 @@ def generate_launch_description():
     use_ros2_control = LaunchConfiguration('use_ros2_control', default='true')
     use_lidar = LaunchConfiguration('use_lidar', default='true')
     use_gps = LaunchConfiguration('use_gps', default='true')
+    use_fast_lio = LaunchConfiguration('use_fast_lio', default='false')
     world_file = LaunchConfiguration('world_file')
     spawn_x = LaunchConfiguration('spawn_x', default='0.0')
     spawn_y = LaunchConfiguration('spawn_y', default='0.0')
@@ -203,12 +204,41 @@ def generate_launch_description():
     # EKF is included above (ekf_launch) and is the sole odom->base_link
     # publisher; diff_drive_base_controller has enable_odom_tf: false.
 
+    # --- 8) Optional FAST-LIO (side-by-side odometry) ---
+    rviz_fast_lio = Node(
+        package='rviz2',
+        executable='rviz2',
+        name='rviz2',
+        arguments=['-d', PathJoinSubstitution([
+            FindPackageShare(package_name),
+            'config',
+            'fast_lio.rviz'
+        ])],
+        output='screen',
+        parameters=[{'use_sim_time': use_sim_time}],
+        condition=IfCondition(use_fast_lio)
+    )
+
+    fast_lio = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(get_package_share_directory(package_name), 'launch', 'fast_lio_sim.launch.py')
+        ),
+        launch_arguments={
+            'use_sim_time': use_sim_time,
+            'robot_model': robot_model,
+            'camera_mount': camera_mount,
+            'lidar_mount': lidar_mount,
+        }.items(),
+        condition=IfCondition(use_fast_lio)
+    )
+
     return LaunchDescription([
       DeclareLaunchArgument('use_sim_time',    default_value='true'),
       DeclareLaunchArgument('use_ros2_control',default_value='true'),
       DeclareLaunchArgument('use_lidar',       default_value='true'),
       DeclareLaunchArgument('use_gps',         default_value='true',
           description='Simulated GPS + navsat_transform; false = waypoints use their map x/y'),
+      DeclareLaunchArgument('use_fast_lio',    default_value='false'),
       DeclareLaunchArgument('spawn_x',         default_value='0.0'),
       DeclareLaunchArgument('spawn_y',         default_value='0.0'),
       DeclareLaunchArgument('world_file',      default_value=os.path.join(
@@ -229,5 +259,7 @@ def generate_launch_description():
       ign_launch,
       spawn_entity,
       joint_broad_spawner,
-      diff_drive_spawner
+      diff_drive_spawner,
+      rviz_fast_lio,
+      fast_lio
     ])

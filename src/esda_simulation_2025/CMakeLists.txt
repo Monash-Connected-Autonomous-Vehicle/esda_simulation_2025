@@ -67,6 +67,8 @@ install(PROGRAMS
   scripts/throttle_publisher.py
   scripts/cmd_vel_odometry.py
   scripts/read_gps_waypoints.py
+  scripts/sim_pointcloud_sanitizer.py
+  scripts/fast_lio_odom_relay.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

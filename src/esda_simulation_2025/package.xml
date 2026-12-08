@@ -36,6 +36,7 @@
   <depend>nav2_bringup</depend>
   <depend>xacro</depend>
   <depend>joint_state_publisher</depend>
+  <exec_depend>fast_lio</exec_depend>
   <exec_depend>nav2_common</exec_depend>
   <exec_depend>robot_localization</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
