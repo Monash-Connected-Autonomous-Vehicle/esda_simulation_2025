@@ -18,7 +18,6 @@
 
 #include "esda_hardware_2025/visibility_control.h"
 
-#include "esda_hardware_2025/stm_comms.hpp"
 #include "esda_hardware_2025/wheels.hpp"
 #include "esda_hardware_2025/odrive_comms.hpp"
 
@@ -34,7 +33,7 @@ namespace esda_hardware_2025 {
             int right_node_id = 1;
             int feedback_timeout_ms = 100;
             int heartbeat_timeout_ms = 500;
-            double gear_ratio = 6.0
+            double gear_ratio = 6.0;
             float loop_rate = 0.0;
             std::string device = "";
             int baud_rate = 0;
@@ -88,7 +87,7 @@ namespace esda_hardware_2025 {
                 const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
         private: 
-            STMComms comms_;
+            odrive::ODriveCanComms comms_;
             Config cfg_;
             Wheel wheel_l_;
             Wheel wheel_r_;
